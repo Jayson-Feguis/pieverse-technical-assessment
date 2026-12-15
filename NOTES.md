@@ -29,3 +29,11 @@
 (FE) Solution #4
 
 - I've added a signal on the fetchItems function so that every time the component unmounts, the useEffect would clean up or abort the api call
+
+(FE/BE) Feature #5
+
+- Search and pagination
+
+(FE/BE) Solution #5
+
+- I've added a query params for search query, page, and limit in order to get the specific chunks of data in the items list. I separated the actual response of the item and its pagination, something like this `{ data: items, pagination }`
