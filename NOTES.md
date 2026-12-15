@@ -13,3 +13,11 @@
 (BE) Solution #2
 
 - I used `fs/promises` and used the `fs.readFile` & `fs.writeFile` for reading and wring the file asynchronously. I've created `writeData(data)` function so it can be reusable.
+
+(BE) Issue #3
+
+- Performance Issue on `GET /api/stats`
+
+(BE) Solution #3
+
+- I've created caching mechanism for this api where I put a 1 minute TTL (Time To Live) and when it was already expired, it will read the `items.json` again and will store it to the `STATS_CACHE` which will improve the performance on reading
