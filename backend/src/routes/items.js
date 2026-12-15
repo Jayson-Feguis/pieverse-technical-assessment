@@ -9,21 +9,42 @@ const DATA_PATH = path.join(__dirname, "../../../data/items.json");
 router.get("/", async (req, res, next) => {
   try {
     const data = await readData(DATA_PATH);
-    const { limit, q } = req.query;
+    const { page, q } = req.query;
+
+    const limit = Math.max(1, parseInt(req.query.limit, 10) || 10);
+
     let results = data;
 
+    // Search
     if (q) {
-      // Simple substring search (sub‑optimal)
       results = results.filter((item) =>
         item.name.toLowerCase().includes(q.toLowerCase()),
       );
     }
 
-    if (limit) {
-      results = results.slice(0, parseInt(limit));
-    }
+    // Calculate pagination
+    const totalItems = results.length;
+    const totalPages = Math.ceil(totalItems / limit);
+    const currentPage = Math.min(page || 1, Math.max(totalPages, 1));
 
-    res.json(results);
+    const startIndex = (currentPage - 1) * limit;
+    const endIndex = startIndex + limit;
+
+    const paginatedResults = results.slice(startIndex, endIndex);
+
+    res.json({
+      data: paginatedResults,
+      pagination: {
+        page: currentPage,
+        limit,
+        totalItems,
+        totalPages,
+        hasNextPage: currentPage < totalPages,
+        hasPreviousPage: currentPage > 1,
+        nextPage: currentPage < totalPages ? currentPage + 1 : null,
+        previousPage: currentPage > 1 ? currentPage - 1 : null,
+      },
+    });
   } catch (err) {
     next(err);
   }
