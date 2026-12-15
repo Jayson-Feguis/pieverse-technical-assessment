@@ -21,3 +21,11 @@
 (BE) Solution #3
 
 - I've created caching mechanism for this api where I put a 1 minute TTL (Time To Live) and when it was already expired, it will read the `items.json` again and will store it to the `STATS_CACHE` which will improve the performance on reading
+
+(FE) Issue #4
+
+- Memory Leak issue on Items.jsx
+
+(FE) Solution #4
+
+- I've added a signal on the fetchItems function so that every time the component unmounts, the useEffect would clean up or abort the api call

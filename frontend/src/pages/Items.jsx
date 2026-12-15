@@ -1,19 +1,21 @@
-import React, { useEffect } from 'react';
-import { useData } from '../state/DataContext';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from "react";
+import { useData } from "../state/DataContext";
+import { Link } from "react-router-dom";
 
 function Items() {
   const { items, fetchItems } = useData();
 
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
 
-    // Intentional bug: setState called after component unmount if request is slow
-    fetchItems().catch(console.error);
+    fetchItems(controller.signal).catch((error) => {
+      if (error.name !== "AbortError") {
+        console.error(error);
+      }
+    });
 
-    // Clean‑up to avoid memory leak (candidate should implement)
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [fetchItems]);
 
@@ -21,9 +23,9 @@ function Items() {
 
   return (
     <ul>
-      {items.map(item => (
+      {items.map((item) => (
         <li key={item.id}>
-          <Link to={'/items/' + item.id}>{item.name}</Link>
+          <Link to={"/items/" + item.id}>{item.name}</Link>
         </li>
       ))}
     </ul>
